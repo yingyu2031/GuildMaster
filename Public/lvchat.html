@@ -118,7 +118,6 @@
       background: #e5f4fd;
     }
 
-    /* 花花邊框：用 SVG data URI 做外框，不蓋住白底 */
     .lv-bubble {
       max-width: calc(100% - 54px);
       padding: 12px 15px;
@@ -131,11 +130,11 @@
       overflow-x: auto;
     }
 
+    /* 乾淨虛線邊框（----） */
     .lv-row.bot .lv-bubble {
       background: #ffffff;
       color: var(--ink-dark);
-      border: 7px solid transparent;
-      border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='%23f4a26e'%3E%3Ccircle cx='24' cy='9' r='5'/%3E%3Ccircle cx='35' cy='17' r='5'/%3E%3Ccircle cx='31' cy='31' r='5'/%3E%3Ccircle cx='17' cy='31' r='5'/%3E%3Ccircle cx='13' cy='17' r='5'/%3E%3Ccircle cx='24' cy='21' r='4.5' fill='%23ffe394'/%3E%3C/g%3E%3C/svg%3E") 14 round;
+      border: 2px dashed #e69a68;
       border-bottom-left-radius: 6px;
     }
 
@@ -256,13 +255,17 @@
           <path d="M15 54c0-9.5 7.6-16.5 17-16.5s17 7 17 16.5" fill="#3b95cb"/>
         </svg>`;
       }
-      return `<svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="25" r="12" fill="#f28c4b"/>
-        <path d="M14 55c0-10 8-17 18-17s18 7 18 17" fill="#f28c4b"/>
-        <circle cx="27.5" cy="24" r="2.2" fill="#fff"/>
-        <circle cx="36.5" cy="24" r="2.2" fill="#fff"/>
-        <path d="M27.5 30q4.5 4.2 9 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        <circle cx="49" cy="14" r="5" fill="#ffd166"/>
+      // 機器人頭像
+      return `<svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+        <line x1="32" y1="7" x2="32" y2="16" stroke="#e27a39" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="32" cy="7" r="4.5" fill="#f28c4b"/>
+        <rect x="13" y="16" width="38" height="34" rx="11" fill="#f28c4b"/>
+        <rect x="18" y="22" width="28" height="21" rx="7" fill="#fff7ef"/>
+        <circle cx="25.5" cy="31.5" r="3.5" fill="#2b2d38"/>
+        <circle cx="38.5" cy="31.5" r="3.5" fill="#2b2d38"/>
+        <path d="M26 39.5h12" stroke="#e27a39" stroke-width="3.2" stroke-linecap="round"/>
+        <rect x="7" y="28" width="5" height="10" rx="2.5" fill="#e27a39"/>
+        <rect x="52" y="28" width="5" height="10" rx="2.5" fill="#e27a39"/>
       </svg>`;
     }
 
@@ -284,7 +287,7 @@
 
       const bubble = document.createElement("div");
       bubble.className = "lv-bubble";
-      bubble.innerHTML = isLoading ? "小秘書正在翻名冊中… 🌸" : escapeHtml(text);
+      bubble.innerHTML = isLoading ? "小秘書正在翻名冊中…" : escapeHtml(text);
 
       row.appendChild(avatar);
       row.appendChild(bubble);
