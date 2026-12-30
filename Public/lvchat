@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Victory 小秘書 ✨</title>
+  <style>
+    :root {
+      --bg-cream: #fdf9f4;
+      --panel-cream: #f9f2e9;
+      --border-soft: #efe4d8;
+      --ink-dark: #2b2d38;
+      --ink-muted: #6f7382;
+      --orange-main: #f28c4b;
+      --orange-deep: #e27a39;
+      --sky-main: #4ea8de;
+      --sky-deep: #3b95cb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at top right, #eef7fd 0%, var(--bg-cream) 45%, #fff3e6 100%);
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lv-chat-shell {
+      width: 100%;
+      max-width: 460px;
+      height: min(86vh, 740px);
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      box-shadow: 0 20px 48px rgba(43, 45, 56, 0.14);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .lv-header {
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #fff4e8 0%, #eaf6fd 100%);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lv-header-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .lv-header-sub {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .lv-reset-btn {
+      border: 1px solid #e6d7c7;
+      background: #ffffff;
+      color: var(--ink-dark);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lv-reset-btn:hover {
+      background: #fff1e4;
+      border-color: var(--orange-main);
+    }
+
+    .lv-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lv-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .lv-row.user {
+      flex-direction: row-reverse;
+    }
+
+    .lv-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      flex: 0 0 38px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(43, 45, 56, 0.12);
+      border: 2px solid #ffffff;
+      background: #fff3e6;
+    }
+
+    .lv-row.user .lv-avatar {
+      background: #e5f4fd;
+    }
+
+    /* 花花邊框：用 SVG data URI 做外框，不蓋住白底 */
+    .lv-bubble {
+      max-width: calc(100% - 54px);
+      padding: 12px 15px;
+      border-radius: 18px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      white-space: pre-line;
+      word-break: break-word;
+      box-shadow: 0 6px 16px rgba(43, 45, 56, 0.06);
+      overflow-x: auto;
+    }
+
+    .lv-row.bot .lv-bubble {
+      background: #ffffff;
+      color: var(--ink-dark);
+      border: 7px solid transparent;
+      border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='%23f4a26e'%3E%3Ccircle cx='24' cy='9' r='5'/%3E%3Ccircle cx='35' cy='17' r='5'/%3E%3Ccircle cx='31' cy='31' r='5'/%3E%3Ccircle cx='17' cy='31' r='5'/%3E%3Ccircle cx='13' cy='17' r='5'/%3E%3Ccircle cx='24' cy='21' r='4.5' fill='%23ffe394'/%3E%3C/g%3E%3C/svg%3E") 14 round;
+      border-bottom-left-radius: 6px;
+    }
+
+    .lv-row.user .lv-bubble {
+      background: linear-gradient(135deg, var(--sky-main) 0%, var(--sky-deep) 100%);
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+    }
+
+    .lv-bubble table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.86rem;
+    }
+
+    .lv-bubble th,
+    .lv-bubble td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f0e6db;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .lv-footer {
+      padding: 12px 14px;
+      background: var(--panel-cream);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .lv-input {
+      flex: 1;
+      resize: none;
+      border: 1px solid #e6d7c7;
+      border-radius: 14px;
+      padding: 10px 13px;
+      font-size: 0.94rem;
+      line-height: 1.45;
+      max-height: 120px;
+      background: #ffffff;
+      color: var(--ink-dark);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .lv-input:focus {
+      border-color: var(--sky-main);
+    }
+
+    .lv-send {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--orange-main) 0%, var(--orange-deep) 100%);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lv-send:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="lv-chat-shell">
+    <header class="lv-header">
+      <div>
+        <h1 class="lv-header-title">Life Victory 小秘書 ✨</h1>
+        <p class="lv-header-sub">（LV 幹部專用）查詢成員、職業統計、請假名單</p>
+      </div>
+      <button class="lv-reset-btn" id="resetBtn" type="button">新對話</button>
+    </header>
+
+    <main class="lv-messages" id="messages"></main>
+
+    <form class="lv-footer" id="chatForm">
+      <textarea
+        class="lv-input"
+        id="input"
+        rows="1"
+        placeholder="輸入暱稱、職業或日期（例如：找找Ma咪、刺客、12/30請假人數）"
+      ></textarea>
+      <button class="lv-send" id="sendBtn" type="submit">送出</button>
+    </form>
+  </div>
+
+  <script>
+    // 改成你的 n8n Chat Trigger / Webhook URL
+    const WEBHOOK_URL = "https://你的網域/webhook/你的-chat-id/chat";
+    const SESSION_KEY = "lv_secretary_session_id";
+
+    const messagesEl = document.getElementById("messages");
+    const formEl = document.getElementById("chatForm");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("sendBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function getSessionId() {
+      let id = localStorage.getItem(SESSION_KEY);
+      if (!id) {
+        id = "lv-" + crypto.randomUUID();
+        localStorage.setItem(SESSION_KEY, id);
+      }
+      return id;
+    }
+
+    function avatarSvg(role) {
+      if (role === "user") {
+        return `<svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="23" r="11" fill="#3b95cb"/>
+          <path d="M15 54c0-9.5 7.6-16.5 17-16.5s17 7 17 16.5" fill="#3b95cb"/>
+        </svg>`;
+      }
+      return `<svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="25" r="12" fill="#f28c4b"/>
+        <path d="M14 55c0-10 8-17 18-17s18 7 18 17" fill="#f28c4b"/>
+        <circle cx="27.5" cy="24" r="2.2" fill="#fff"/>
+        <circle cx="36.5" cy="24" r="2.2" fill="#fff"/>
+        <path d="M27.5 30q4.5 4.2 9 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="49" cy="14" r="5" fill="#ffd166"/>
+      </svg>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function appendMessage(role, text, isLoading = false) {
+      const row = document.createElement("div");
+      row.className = `lv-row ${role}`;
+
+      const avatar = document.createElement("div");
+      avatar.className = "lv-avatar";
+      avatar.innerHTML = avatarSvg(role);
+
+      const bubble = document.createElement("div");
+      bubble.className = "lv-bubble";
+      bubble.innerHTML = isLoading ? "小秘書正在翻名冊中… 🌸" : escapeHtml(text);
+
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      messagesEl.appendChild(row);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return bubble;
+    }
+
+    function extractReply(data) {
+      if (!data) return "小秘書剛剛恍神了一下，請再試一次～";
+      if (typeof data === "string") return data;
+      if (Array.isArray(data) && data.length) return extractReply(data[0]);
+      return (
+        data.output ||
+        data.text ||
+        data.message ||
+        data.response ||
+        (data.json && (data.json.message || data.json.output)) ||
+        JSON.stringify(data)
+      );
+    }
+
+    async function sendMessage(text) {
+      appendMessage("user", text);
+      const loadingBubble = appendMessage("bot", "", true);
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "sendMessage",
+            sessionId: getSessionId(),
+            chatInput: text
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const contentType = res.headers.get("content-type") || "";
+        const payload = contentType.includes("application/json")
+          ? await res.json()
+          : await res.text();
+
+        loadingBubble.innerHTML = escapeHtml(extractReply(payload));
+      } catch (err) {
+        loadingBubble.innerHTML = `小秘書連線失敗（${escapeHtml(err.message)}）。請確認 Webhook URL 與 CORS 設定。`;
+      } finally {
+        sendBtn.disabled = false;
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = "";
+      inputEl.style.height = "auto";
+      sendMessage(text);
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
+
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      localStorage.removeItem(SESSION_KEY);
+      messagesEl.innerHTML = "";
+      appendMessage("bot", "嗨～我是 LV 公會小秘書 👋 查成員、看職業統計、問請假名單都可以找我喔！");
+    });
+
+    appendMessage("bot", "嗨～我是 LV 公會小秘書 👋 查成員、看職業統計、問請假名單都可以找我喔！");
+  </script>
+</body>
+</html>
