@@ -229,8 +229,8 @@
   </div>
 
   <script>
-    // 改成你的 n8n Chat Trigger / Webhook URL
-    const WEBHOOK_URL = "https://2026-cc-n8n.duckdns.org/webhook/60a840c7-a1a6-4f04-b10d-1e664cc5ced0/chat";
+    // 正式上線請用 Production URL（去掉 -test）；測試時才改回 webhook-test
+    const WEBHOOK_URL = "https://2026-cc-n8n.duckdns.org/webhook/cfe0b57a-e801-4d12-b8a0-9f1e6c3112ff";
     const SESSION_KEY = "lv_secretary_session_id";
 
     const messagesEl = document.getElementById("messages");
@@ -255,7 +255,6 @@
           <path d="M15 54c0-9.5 7.6-16.5 17-16.5s17 7 17 16.5" fill="#3b95cb"/>
         </svg>`;
       }
-      // 機器人頭像
       return `<svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
         <line x1="32" y1="7" x2="32" y2="16" stroke="#e27a39" stroke-width="4" stroke-linecap="round"/>
         <circle cx="32" cy="7" r="4.5" fill="#f28c4b"/>
@@ -300,13 +299,13 @@
       if (!data) return "小秘書剛剛恍神了一下，請再試一次～";
       if (typeof data === "string") return data;
       if (Array.isArray(data) && data.length) return extractReply(data[0]);
+      const obj = data.json || data;
       return (
-        data.output ||
-        data.text ||
-        data.message ||
-        data.response ||
-        (data.json && (data.json.message || data.json.output)) ||
-        JSON.stringify(data)
+        obj.message ||
+        obj.output ||
+        obj.text ||
+        obj.response ||
+        JSON.stringify(obj)
       );
     }
 
@@ -320,9 +319,9 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            action: "sendMessage",
             sessionId: getSessionId(),
-            chatInput: text
+            chatInput: text,
+            query: text
           })
         });
 
@@ -334,7 +333,7 @@
 
         loadingBubble.innerHTML = escapeHtml(extractReply(payload));
       } catch (err) {
-        loadingBubble.innerHTML = `小秘書連線失敗（${escapeHtml(err.message)}）。請確認 Webhook URL 與 CORS 設定。`;
+        loadingBubble.innerHTML = `小秘書連線失敗（${escapeHtml(err.message)}）。請確認 Webhook 狀態與 CORS 設定。`;
       } finally {
         sendBtn.disabled = false;
         messagesEl.scrollTop = messagesEl.scrollHeight;
